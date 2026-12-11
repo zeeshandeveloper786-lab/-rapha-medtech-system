@@ -1,0 +1,1479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Rapha MedTech — Service Operations</title>
+<style>
+:root{
+  --bg:#fbfbfd; --grey:#f5f5f7; --card:#ffffff;
+  --ink:#1d1d1f; --muted:#6e6e73; --faint:#86868b;
+  --line:#e8e8ed; --green:#0b7a3e; --green-bright:#30b35c; --green-soft:#e7f6ec;
+  --red:#d92d20; --red-soft:#fdeceb; --amber:#b25e09; --amber-soft:#fdf0e0;
+  --shadow:0 4px 24px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.04);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.14);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:16px;line-height:1.47;letter-spacing:-.01em;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid rgba(11,122,62,.35);outline-offset:2px;border-radius:8px}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.025em;line-height:1.08}
+p{margin:0}
+.mono{font-variant-numeric:tabular-nums;font-weight:500}
+
+/* ---------- Frosted top bar (Apple-style) ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(251,251,253,.78);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid rgba(0,0,0,.07);
+}
+.topbar-inner{
+  max-width:1280px;margin:0 auto;padding:10px 22px;
+  display:flex;align-items:center;gap:14px;flex-wrap:nowrap;
+}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none;color:var(--ink)}
+.brand-mark{
+  width:34px;height:34px;border-radius:10px;background:var(--green);
+  display:grid;place-items:center;flex:0 0 34px;
+  box-shadow:0 4px 14px rgba(11,122,62,.35);
+}
+.brand-name{font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.brand-name span{color:var(--green)}
+.brand-sub{font-size:11px;color:var(--muted);line-height:1.2}
+.nav{display:flex;gap:2px;flex-wrap:nowrap}
+.nav-btn{
+  border:0;background:none;border-radius:980px;padding:7px 10px;min-height:34px;white-space:nowrap;
+  font-size:13px;font-weight:500;color:var(--muted);
+  display:inline-flex;align-items:center;gap:6px;
+  transition:background .3s var(--ease),color .3s var(--ease),transform .2s var(--ease);
+}
+.nav-btn:hover{color:var(--ink);background:rgba(0,0,0,.045)}
+.nav-btn:active{transform:scale(.96)}
+.nav-btn.active{background:var(--green);color:#fff;box-shadow:0 4px 14px rgba(11,122,62,.30)}
+.nav-count{
+  font-size:11px;font-weight:600;background:var(--grey);color:var(--muted);
+  border-radius:980px;padding:1px 7px;font-variant-numeric:tabular-nums;
+}
+.nav-btn.active .nav-count{background:rgba(255,255,255,.22);color:#fff}
+.nav-count.alert{background:var(--red-soft);color:var(--red)}
+.nav-btn.active .nav-count.alert{background:var(--red);color:#fff}
+.top-actions{display:flex;align-items:center;gap:10px}
+.search-box{position:relative}
+.search-box svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--faint);pointer-events:none}
+.search-box input{
+  width:148px;max-width:100%;padding:8px 14px 8px 34px;min-height:36px;
+  border:0;border-radius:980px;background:rgba(0,0,0,.05);font-size:14px;
+  transition:background .3s var(--ease),box-shadow .3s var(--ease);
+}
+.search-box input:focus{outline:none;background:#fff;box-shadow:0 0 0 3px rgba(11,122,62,.25)}
+.search-box input::placeholder{color:var(--faint)}
+.icon-btn{
+  width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.05);
+  display:grid;place-items:center;position:relative;flex:0 0 36px;
+  transition:background .3s,transform .2s var(--ease);
+}
+.icon-btn:hover{background:rgba(0,0,0,.09)}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn svg{width:17px;height:17px}
+.icon-btn .dot{
+  position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;
+  font-size:10px;font-weight:700;min-width:17px;height:17px;border-radius:980px;
+  display:grid;place-items:center;padding:0 4px;border:2px solid var(--bg);
+}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;border-radius:980px;border:0;
+  padding:9px 18px;min-height:38px;font-size:14.5px;font-weight:500;white-space:nowrap;
+  text-decoration:none;
+  transition:background .3s var(--ease),transform .2s var(--ease),box-shadow .3s var(--ease);
+}
+.btn svg{width:15px;height:15px}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 6px 18px rgba(11,122,62,.28)}
+.btn-primary:hover{background:#096a35;transform:translateY(-1px)}
+.btn-grey{background:rgba(0,0,0,.055);color:var(--ink)}
+.btn-grey:hover{background:rgba(0,0,0,.09)}
+.btn-sm{padding:6px 14px;min-height:33px;font-size:13.5px}
+.btn[disabled]{opacity:.4;cursor:not-allowed;box-shadow:none}
+.link-btn{background:none;border:0;color:var(--green);font-weight:500;font-size:14px;padding:6px 2px;min-height:33px}
+.link-btn:hover{text-decoration:underline}
+
+/* ---------- Page / hero ---------- */
+.main{max-width:1280px;margin:0 auto;padding:0 22px 70px}
+.hero{padding:38px 0 24px;text-align:left}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--green)}
+.hero h1{
+  font-size:clamp(34px,4.5vw,44px);font-weight:700;letter-spacing:-.03em;
+  margin-top:6px;
+}
+.hero h1 .accent{color:var(--green)}
+.hero-sub{font-size:17px;color:var(--muted);font-weight:500;letter-spacing:-.015em;margin-top:5px}
+.pulse-line{margin-top:16px;width:250px;max-width:70%}
+.pulse-line path{
+  stroke:var(--green-bright);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:640;stroke-dashoffset:640;
+  animation:draw 2.6s var(--ease) .3s forwards;
+}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+.view{display:none}
+.view.active{display:block}
+.view.active .rise{animation:rise .8s var(--ease) both;animation-delay:calc(var(--d,0)*90ms)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+
+.section-head{display:flex;align-items:baseline;gap:14px;margin:44px 0 16px;flex-wrap:wrap}
+.section-head h2{font-size:28px;font-weight:700;letter-spacing:-.03em}
+.section-head .spacer{margin-left:auto}
+
+/* ---------- Bento KPI ---------- */
+.bento{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:16px}
+.tile{
+  background:var(--card);border-radius:26px;padding:26px;box-shadow:var(--shadow);
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease);
+}
+.tile:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.tile-label{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tile-value{font-size:56px;font-weight:700;letter-spacing:-.04em;line-height:1.05;margin-top:8px;font-variant-numeric:tabular-nums}
+.tile-value small{font-size:26px;color:var(--muted);font-weight:600}
+.tile-note{font-size:14.5px;color:var(--muted);margin-top:6px}
+.tile-note strong{color:var(--red);font-weight:600}
+.tile-note .ok{color:var(--green);font-weight:600}
+.tile-ring{display:flex;align-items:center;gap:22px;background:var(--card);color:var(--ink)}
+.tile-ring .tile-label{color:var(--muted)}
+.tile-ring .tile-note{color:var(--muted)}
+.ring-wrap{position:relative;width:118px;height:118px;flex:0 0 118px}
+.ring-wrap svg{transform:rotate(-90deg);width:100%;height:100%;display:block}
+.ring-bg{fill:none;stroke:var(--line);stroke-width:11}
+.ring-fg{
+  fill:none;stroke:var(--green-bright);stroke-width:11;stroke-linecap:round;
+  transition:stroke-dashoffset 1.4s var(--ease);
+}
+.ring-num{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-size:30px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;
+}
+
+/* ---------- Panels / lists ---------- */
+.grid-2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--card);border-radius:26px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{display:flex;align-items:baseline;gap:12px;padding:22px 26px 6px;flex-wrap:wrap}
+.panel-head h3{font-size:20px;font-weight:700}
+.panel-head .spacer{margin-left:auto}
+.attn-row{
+  display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;
+  padding:15px 26px;transition:background .25s;
+}
+.attn-row{transition:background .25s,transform .35s var(--ease)}
+.attn-row:hover{background:var(--grey);transform:translateX(3px)}
+.attn-dot{width:9px;height:9px;border-radius:50%;background:#e8930c;flex:0 0 9px}
+.attn-dot.overdue{background:var(--red);box-shadow:0 0 0 5px var(--red-soft)}
+.attn-main{min-width:0;flex:1}
+.attn-name{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.attn-meta{font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.attn-when{text-align:right;flex:0 0 auto}
+.attn-when .days{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;display:block}
+.attn-when .days.overdue{color:var(--red)}
+.attn-when .days.soon{color:var(--amber)}
+.attn-when .date{font-size:12.5px;color:var(--muted);display:block}
+.list-pad{padding:8px 0 14px}
+.empty{padding:40px 26px;text-align:center;color:var(--muted)}
+.empty strong{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+
+/* Chart */
+.chart-wrap{padding:18px 26px 20px}
+.chart{display:flex;align-items:flex-end;gap:10px;height:140px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:7px}
+.bar-val{font-size:12.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{
+  width:100%;max-width:36px;background:#d9e9de;border-radius:9px 9px 4px 4px;min-height:5px;
+  transform-origin:bottom;animation:grow 1s var(--ease) both;animation-delay:calc(var(--i,0)*70ms);
+  transition:background .3s;
+}
+.bar:hover{background:var(--green-bright)}
+.bar.hot{background:var(--green)}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.chart-labels{display:flex;gap:10px;padding:9px 0 0}
+.chart-labels span{flex:1;text-align:center;font-size:11.5px;color:var(--faint)}
+.status-rows{padding:12px 26px 22px}
+.status-row{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:14.5px}
+.status-row .swatch{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+.status-row .track{flex:1;height:8px;background:var(--grey);border-radius:980px;overflow:hidden}
+.status-row .fill{height:100%;border-radius:980px;transform-origin:left;animation:fillx 1.1s var(--ease) both}
+@keyframes fillx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.status-row .num{font-weight:600;color:var(--muted);width:24px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- Tables as Apple lists ---------- */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+thead th{
+  text-align:left;font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--faint);padding:14px 26px 10px;white-space:nowrap;
+}
+tbody td{padding:15px 26px;border-top:1px solid var(--line);vertical-align:middle}
+tbody tr{transition:background .25s}
+tbody tr.clickable{cursor:pointer}
+tbody tr.clickable:hover{background:var(--grey)}
+.cell-name{font-weight:600}
+.cell-sub{font-size:13px;color:var(--muted)}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;
+  border-radius:980px;padding:4px 11px;white-space:nowrap;
+}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.green{background:var(--green-soft);color:var(--green)}
+.pill.amber{background:var(--amber-soft);color:var(--amber)}
+.pill.red{background:var(--red-soft);color:var(--red)}
+.pill.grey{background:var(--grey);color:var(--muted)}
+.prio{font-weight:600;font-size:13.5px}
+.prio.high{color:var(--red)} .prio.medium{color:var(--amber)} .prio.low{color:var(--muted)}
+
+/* Filters */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 18px}
+.filters .search-box input{width:260px;background:rgba(0,0,0,.05)}
+.select{
+  padding:9px 36px 9px 16px;min-height:38px;border:0;border-radius:980px;
+  background-color:rgba(0,0,0,.055);font-size:14.5px;font-weight:500;appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' fill='none' stroke='%236e6e73' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 15px center;
+  transition:background-color .3s;
+}
+.select:hover{background-color:rgba(0,0,0,.09)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  border:0;background:rgba(0,0,0,.055);border-radius:980px;
+  padding:8px 17px;min-height:37px;font-size:14px;font-weight:500;color:var(--muted);
+  transition:background .3s var(--ease),color .3s,transform .2s var(--ease);
+}
+.chip:hover{color:var(--ink)}
+.chip:active{transform:scale(.95)}
+.chip.active{background:var(--green);color:#fff}
+
+/* Calibration bands */
+.band-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+.band{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:24px;transition:transform .45s var(--ease)}
+.band:hover{transform:translateY(-4px)}
+.band .dot{width:10px;height:10px;border-radius:50%;margin-bottom:14px}
+.band.red .dot{background:var(--red)} .band.amber .dot{background:#e8930c}
+.band.grey .dot{background:#c7c7cc} .band.green .dot{background:var(--green-bright)}
+.band .num{font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.band .lbl{font-size:14.5px;color:var(--muted);font-weight:500;margin-top:5px}
+
+/* Clients */
+.client-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.client-card{
+  background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:26px;
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease);
+}
+.client-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.client-card h3{font-size:19px;font-weight:700}
+.client-area{color:var(--muted);font-size:14px;margin-top:3px}
+.client-stats{display:flex;margin:20px 0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.client-stats div{flex:1}
+.client-stats div+div{border-left:1px solid var(--line);padding-left:16px}
+.client-stats .v{font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.client-stats .k{font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.client-meta{font-size:14px;color:var(--muted);display:grid;gap:5px}
+.client-meta strong{color:var(--ink);font-weight:600}
+.client-actions{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}
+
+/* Training */
+.session-row{display:flex;gap:18px;padding:20px 26px;align-items:flex-start}
+.session-row + .session-row{border-top:1px solid var(--line)}
+.date-block{
+  flex:0 0 60px;text-align:center;background:var(--grey);border-radius:16px;padding:9px 0 8px;
+}
+.date-block .d{font-size:23px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.date-block .m{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-top:3px}
+.session-main{flex:1;min-width:0}
+.session-main h3{font-size:16.5px;font-weight:600;letter-spacing:-.015em}
+.session-meta{font-size:13.5px;color:var(--muted);margin-top:3px}
+.seat-track{height:7px;background:var(--grey);border-radius:980px;overflow:hidden;margin-top:11px;max-width:340px}
+.seat-fill{height:100%;background:var(--green-bright);border-radius:980px;transform-origin:left;animation:fillx 1.1s var(--ease) both}
+.seat-note{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+/* Reports */
+.report-actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.mix-row{display:flex;align-items:center;gap:14px;padding:13px 26px;font-size:14.5px}
+.mix-row + .mix-row{border-top:1px solid var(--line)}
+.mix-row .name{width:200px;flex:0 0 200px;font-weight:500}
+.mix-row .track{flex:1;height:9px;background:var(--grey);border-radius:980px;overflow:hidden}
+.mix-row .fill{height:100%;background:#cfe5d6;border-radius:980px;transform-origin:left;animation:fillx 1.1s var(--ease) both}
+.mix-row .fill.hot{background:var(--green)}
+.mix-row .num{font-weight:600;color:var(--muted);width:70px;text-align:right;font-variant-numeric:tabular-nums;font-size:13.5px}
+
+/* Drawer */
+.scrim{
+  position:fixed;inset:0;background:rgba(0,0,0,.32);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;transition:opacity .35s var(--ease);z-index:50;
+}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:12px;right:12px;bottom:12px;width:min(430px,calc(100vw - 24px));
+  background:var(--card);z-index:60;border-radius:28px;
+  transform:translateX(calc(100% + 24px));transition:transform .55s var(--ease);
+  overflow-y:auto;box-shadow:var(--shadow-lg);padding-bottom:30px;
+}
+.drawer.open{transform:none}
+.drawer-head{padding:30px 28px 4px;position:relative}
+.drawer-head .tag{font-size:12.5px;color:var(--green);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.drawer-head h2{font-size:30px;font-weight:700;margin-top:6px}
+.drawer-head .sub{color:var(--muted);font-size:15px;margin-top:5px}
+.drawer-close{
+  position:absolute;top:20px;right:20px;width:34px;height:34px;border-radius:50%;
+  border:0;background:rgba(0,0,0,.055);color:var(--muted);font-size:14px;
+  transition:background .3s,transform .2s var(--ease);
+}
+.drawer-close:hover{background:rgba(0,0,0,.1)}
+.drawer-close:active{transform:scale(.9)}
+.drawer-body{padding:20px 28px 0}
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.spec{background:var(--grey);border-radius:16px;padding:13px 16px}
+.spec .k{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.spec .v{font-weight:600;font-size:14.5px;margin-top:3px}
+.drawer h3.subhead{font-size:13px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:28px 0 14px}
+.timeline{border-left:2px solid var(--line);margin-left:5px;padding-left:20px;display:grid;gap:18px}
+.tl-item{position:relative}
+.tl-item::before{
+  content:"";position:absolute;left:-26px;top:5px;width:10px;height:10px;border-radius:50%;
+  background:var(--green-bright);border:2px solid #fff;box-shadow:0 0 0 1px var(--line);
+}
+.tl-item.warn::before{background:#e8930c}
+.tl-item.bad::before{background:var(--red)}
+.tl-title{font-weight:600;font-size:14.5px}
+.tl-meta{font-size:13px;color:var(--muted)}
+.drawer-actions{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+
+/* Modal */
+.modal-wrap{
+  position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:18px;
+  background:rgba(0,0,0,.32);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.modal-wrap.open{display:grid}
+.modal{
+  background:var(--card);border-radius:28px;width:min(520px,100%);
+  max-height:calc(100vh - 36px);overflow-y:auto;box-shadow:var(--shadow-lg);
+  animation:pop .5s var(--ease) both;
+}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.modal-head{padding:28px 28px 0;display:flex;align-items:flex-start;gap:12px}
+.modal-head h2{font-size:24px;font-weight:700}
+.modal-close{
+  margin-left:auto;width:34px;height:34px;flex:0 0 34px;border:0;border-radius:50%;
+  background:rgba(0,0,0,.055);color:var(--muted);font-size:14px;
+}
+.modal-body{padding:20px 28px 28px}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:7px}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px 16px;min-height:46px;border:1px solid var(--line);
+  border-radius:14px;background:var(--grey);font-size:15px;
+  transition:background .3s,box-shadow .3s var(--ease),border-color .3s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;background:#fff;border-color:transparent;box-shadow:0 0 0 3px rgba(11,122,62,.28);
+}
+.field textarea{resize:vertical;min-height:80px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+
+/* Toast */
+.toast{
+  position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,18px) scale(.96);background:var(--green);color:#fff;border-radius:980px;
+  padding:13px 22px;font-size:14.5px;font-weight:500;box-shadow:var(--shadow-lg);
+  opacity:0;pointer-events:none;transition:opacity .4s var(--ease),transform .4s var(--ease);
+  z-index:90;max-width:calc(100vw - 32px);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.toast .tick{color:#b7ecc9;margin-right:7px;font-weight:700}
+
+.footer-note{
+  margin-top:56px;padding-top:22px;border-top:1px solid var(--line);
+  color:var(--muted);font-size:13.5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+}
+.footer-note .sep{opacity:.5}
+.footer-note .live{display:inline-flex;align-items:center;gap:7px;margin-left:auto}
+.footer-note .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green-bright)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1120px){
+  .brand-sub{display:none}
+  .search-box{display:none}
+}
+@media (max-width:1020px){
+  .topbar-inner{flex-wrap:wrap}
+  .nav{flex-wrap:wrap}
+  .bento{grid-template-columns:1fr 1fr}
+  .tile-ring{grid-column:span 2}
+  .grid-2{grid-template-columns:1fr}
+  .band-strip{grid-template-columns:1fr 1fr}
+  .search-box{display:none}
+}
+@media (max-width:760px){
+  .topbar-inner{padding:10px 16px;gap:10px}
+  .nav{order:3;flex:1 1 100%}
+  .nav-btn{padding:7px 11px;font-size:13px}
+  .brand-sub{display:none}
+  .main{padding:0 16px 56px}
+  .hero{padding:40px 0 26px}
+  .tile{padding:22px}
+  .tile-value{font-size:44px}
+  .mix-row .name{width:130px;flex-basis:130px}
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tbody tr{padding:14px 20px;border-top:1px solid var(--line)}
+  tbody td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:16px;align-items:center;text-align:right}
+  tbody td::before{
+    content:attr(data-label);font-size:11px;font-weight:600;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--faint);text-align:left;flex:0 0 auto;
+  }
+  tbody td.cell-main{display:block;text-align:left;padding-bottom:8px}
+  tbody td.cell-main::before{display:none}
+  .session-row{flex-wrap:wrap;padding:18px 20px}
+  .attn-row{padding:14px 20px;gap:11px}
+  .attn-name,.attn-meta{white-space:normal;overflow:visible;text-overflow:clip}
+  .panel-head{padding:20px 20px 4px}
+  .chart-wrap,.status-rows{padding-left:20px;padding-right:20px}
+  .mix-row{padding:12px 20px}
+}
+@media (max-width:480px){
+  .bento{grid-template-columns:1fr 1fr;gap:12px}
+  .tile-ring{grid-column:span 2}
+  .ring-wrap{width:96px;height:96px;flex-basis:96px}
+  .field-row{grid-template-columns:1fr}
+  .spec-grid{grid-template-columns:1fr}
+  .client-grid{grid-template-columns:1fr}
+  .top-actions .btn{padding:8px 14px;font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .pulse-line path{stroke-dashoffset:0}
+}
+@media print{
+  .topbar,.filters,.report-actions{display:none!important}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ TOP BAR ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#" id="brandHome" aria-label="Rapha MedTech home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M2 12h4l2.5-6 4 12L15 12h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span>
+        <span class="brand-name">Rapha <span>MedTech</span></span>
+        <span class="brand-sub" style="display:block">Nairobi, Kenya</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+      <button class="nav-btn" data-view="equipment">Equipment <span class="nav-count" id="navEquipCount">–</span></button>
+      <button class="nav-btn" data-view="requests">Requests <span class="nav-count alert" id="navReqCount">–</span></button>
+      <button class="nav-btn" data-view="calibration">Calibration <span class="nav-count alert" id="navCalCount">–</span></button>
+      <button class="nav-btn" data-view="clients">Clients <span class="nav-count" id="navClientCount">–</span></button>
+      <button class="nav-btn" data-view="training">Training</button>
+      <button class="nav-btn" data-view="reports">Reports</button>
+    </nav>
+
+    <div class="top-actions">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="globalSearch" type="search" placeholder="Search" aria-label="Search equipment">
+      </div>
+      <button class="icon-btn" id="bellBtn" aria-label="Calibration alerts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9ZM10 20a2.2 2.2 0 0 0 4 0"/></svg>
+        <span class="dot" id="bellDot">0</span>
+      </button>
+      <button class="btn btn-primary" id="newRequestBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
+        New request
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="eyebrow" id="heroEyebrow"></div>
+    <h1 id="viewTitle">Dashboard</h1>
+    <p class="hero-sub" id="viewSub">Today, at a glance</p>
+    <svg class="pulse-line" viewBox="0 0 520 44" aria-hidden="true"><path d="M2 22h120l14-16 22 32 16-24 10 8h110l14-16 22 32 16-24 10 8h162"/></svg>
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <section class="view active" id="view-dashboard">
+    <div class="bento rise" style="--d:0" id="kpiStrip"></div>
+
+    <div class="grid-2" style="margin-top:16px">
+      <div class="panel rise" style="--d:1">
+        <div class="panel-head">
+          <h3>Needs attention</h3>
+          <span class="spacer"></span>
+          <button class="link-btn" data-goto="calibration">View all ›</button>
+        </div>
+        <div class="list-pad" id="attentionList"></div>
+      </div>
+
+      <div style="display:grid;gap:16px">
+        <div class="panel rise" style="--d:2">
+          <div class="panel-head"><h3>Jobs done</h3></div>
+          <div class="chart-wrap">
+            <div class="chart" id="workChart"></div>
+            <div class="chart-labels" id="workLabels"></div>
+          </div>
+        </div>
+        <div class="panel rise" style="--d:3">
+          <div class="panel-head"><h3>Status</h3></div>
+          <div class="status-rows" id="fleetRows"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head rise" style="--d:4">
+      <h2>Latest requests</h2>
+      <span class="spacer"></span>
+      <button class="btn btn-grey btn-sm" data-goto="requests">View all</button>
+    </div>
+    <div class="panel rise" style="--d:5"><div class="table-wrap" id="dashRequests"></div></div>
+
+    <div class="grid-2" style="margin-top:16px">
+      <div class="panel rise" style="--d:6">
+        <div class="panel-head">
+          <h3>Coming up</h3>
+          <span class="spacer"></span>
+          <button class="link-btn" data-goto="calibration">Schedule ›</button>
+        </div>
+        <div class="list-pad" id="dashCalList"></div>
+      </div>
+      <div class="panel rise" style="--d:7">
+        <div class="panel-head">
+          <h3>Training</h3>
+          <span class="spacer"></span>
+          <button class="link-btn" data-goto="training">All sessions ›</button>
+        </div>
+        <div id="dashTraining"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== EQUIPMENT ===== -->
+  <section class="view" id="view-equipment">
+    <div class="filters rise" style="--d:0">
+      <div class="search-box" style="display:block">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="equipSearch" type="search" placeholder="Search devices" aria-label="Search equipment list">
+      </div>
+      <select class="select" id="equipStatusFilter" aria-label="Filter by status">
+        <option value="">All statuses</option>
+        <option>Operational</option>
+        <option>Due calibration</option>
+        <option>Under repair</option>
+        <option>Out of service</option>
+      </select>
+      <select class="select" id="equipFacilityFilter" aria-label="Filter by facility"></select>
+      <span style="margin-left:auto"></span>
+      <button class="btn btn-primary" id="addEquipBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
+        Add device
+      </button>
+    </div>
+    <div class="panel rise" style="--d:1"><div class="table-wrap" id="equipTable"></div></div>
+  </section>
+
+  <!-- ===== REQUESTS ===== -->
+  <section class="view" id="view-requests">
+    <div class="filters rise" style="--d:0">
+      <div class="chips" id="reqChips">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="Open">Open</button>
+        <button class="chip" data-filter="In progress">In progress</button>
+        <button class="chip" data-filter="Completed">Completed</button>
+      </div>
+      <span style="margin-left:auto"></span>
+      <button class="btn btn-primary" id="addReqBtn2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
+        Log a fault
+      </button>
+    </div>
+    <div class="panel rise" style="--d:1"><div class="table-wrap" id="reqTable"></div></div>
+  </section>
+
+  <!-- ===== CALIBRATION ===== -->
+  <section class="view" id="view-calibration">
+    <div class="band-strip rise" style="--d:0" id="calBands"></div>
+    <div class="panel rise" style="--d:1">
+      <div class="panel-head"><h3>Schedule</h3></div>
+      <div class="table-wrap" id="calTable"></div>
+    </div>
+  </section>
+
+  <!-- ===== CLIENTS ===== -->
+  <section class="view" id="view-clients">
+    <div class="filters rise" style="--d:0">
+      <span style="color:var(--muted);font-size:15px;font-weight:500" id="clientSummary"></span>
+      <span style="margin-left:auto"></span>
+      <button class="btn btn-primary" id="addClientBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
+        Add facility
+      </button>
+    </div>
+    <div class="client-grid rise" style="--d:1" id="clientGrid"></div>
+  </section>
+
+  <!-- ===== TRAINING ===== -->
+  <section class="view" id="view-training">
+    <div class="filters rise" style="--d:0">
+      <span style="margin-left:auto"></span>
+      <button class="btn btn-primary" id="addSessionBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
+        Schedule session
+      </button>
+    </div>
+    <div class="panel rise" style="--d:1" id="sessionList"></div>
+  </section>
+
+  <!-- ===== REPORTS ===== -->
+  <section class="view" id="view-reports">
+    <div class="bento rise" style="--d:0" id="reportKpis"></div>
+    <div class="report-actions rise" style="--d:1">
+      <button class="btn btn-primary" id="dlEquipBtn">Equipment register ↓</button>
+      <button class="btn btn-grey" id="dlReqBtn">Service log ↓</button>
+      <button class="btn btn-grey" id="copySummaryBtn">Copy summary</button>
+    </div>
+    <div class="grid-2">
+      <div class="panel rise" style="--d:2">
+        <div class="panel-head"><h3>Work by type</h3></div>
+        <div class="list-pad" id="mixRows"></div>
+      </div>
+      <div class="panel rise" style="--d:3">
+        <div class="panel-head"><h3>Compliance</h3></div>
+        <div class="list-pad" id="complianceRows"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    <span>Rapha MedTech Services</span><span class="sep">·</span>
+    <span>Maintenance</span><span class="sep">·</span>
+    <span>Calibration</span><span class="sep">·</span>
+    <span>Training</span><span class="sep">·</span>
+    <span>Brokerage</span>
+    <span class="live">Preview · sample data</span>
+  </div>
+</main>
+
+<!-- Drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Equipment record"></aside>
+
+<!-- Modal -->
+<div class="modal-wrap" id="modalWrap">
+  <div class="modal" role="dialog" aria-modal="true" id="modalBox"></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= Data (sample records for preview) ================= */
+var DAY = 86400000;
+function offsetDate(days){ var d = new Date(Date.now() + days*DAY); return d.toISOString().slice(0,10); }
+function fmtDate(iso){
+  var d = new Date(iso + "T00:00:00");
+  return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+}
+function daysUntil(iso){
+  var a = new Date(); a.setHours(0,0,0,0);
+  var b = new Date(iso + "T00:00:00");
+  return Math.round((b - a)/DAY);
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+var facilities = [
+  {id:"F1", name:"Amani Medical Centre", area:"Westlands, Nairobi", contact:"Dr. W. Njeri", role:"Medical Director", phone:"+254 712 400 118", contract:"Annual maintenance", nextVisit:4},
+  {id:"F2", name:"Savanna Children's Hospital", area:"Upper Hill, Nairobi", contact:"S. Achieng", role:"Head of Nursing", phone:"+254 733 902 441", contract:"Calibration only", nextVisit:11},
+  {id:"F3", name:"Rift Valley General Hospital", area:"Nakuru", contact:"Eng. P. Kiprop", role:"Hospital Engineer", phone:"+254 720 118 906", contract:"Annual maintenance", nextVisit:2},
+  {id:"F4", name:"Coastal Specialist Clinic", area:"Mombasa", contact:"Dr. F. Omar", role:"Clinic Director", phone:"+254 701 555 230", contract:"On-call repairs", nextVisit:19},
+  {id:"F5", name:"Highland Maternity Home", area:"Nyeri", contact:"M. Wambui", role:"Matron", phone:"+254 745 220 873", contract:"Annual maintenance", nextVisit:8},
+  {id:"F6", name:"Lakeview Diagnostic Centre", area:"Kisumu", contact:"J. Odhiambo", role:"Lab Manager", phone:"+254 722 664 019", contract:"Calibration only", nextVisit:15}
+];
+
+var equipment = [
+  {tag:"RMT-001", name:"Patient Monitor", model:"Mindray BeneVision N12", fac:"F1", dept:"ICU", serial:"MBN12-8841", status:"Operational", interval:12, nextCal:offsetDate(46)},
+  {tag:"RMT-002", name:"Anaesthesia Machine", model:"Dräger Fabius Plus", fac:"F3", dept:"Theatre 1", serial:"DFP-2210", status:"Due calibration", interval:6, nextCal:offsetDate(-9)},
+  {tag:"RMT-003", name:"Ventilator", model:"Hamilton-C1", fac:"F1", dept:"ICU", serial:"HC1-5537", status:"Operational", interval:12, nextCal:offsetDate(88)},
+  {tag:"RMT-004", name:"Infusion Pump", model:"B. Braun Infusomat Space", fac:"F2", dept:"Paediatric Ward", serial:"BBI-1190", status:"Due calibration", interval:12, nextCal:offsetDate(4)},
+  {tag:"RMT-005", name:"Defibrillator", model:"Philips HeartStart XL+", fac:"F3", dept:"Emergency", serial:"PHX-7742", status:"Under repair", interval:12, nextCal:offsetDate(31)},
+  {tag:"RMT-006", name:"Ultrasound Scanner", model:"Mindray DC-70", fac:"F6", dept:"Radiology", serial:"MDC70-3308", status:"Operational", interval:12, nextCal:offsetDate(112)},
+  {tag:"RMT-007", name:"ECG Machine", model:"Mortara ELI 250c", fac:"F4", dept:"Cardiology", serial:"MEL-9915", status:"Due calibration", interval:12, nextCal:offsetDate(-3)},
+  {tag:"RMT-008", name:"Autoclave Steriliser", model:"Tuttnauer 3870EA", fac:"F5", dept:"CSSD", serial:"TUT-4417", status:"Operational", interval:6, nextCal:offsetDate(19)},
+  {tag:"RMT-009", name:"Oxygen Concentrator", model:"Philips EverFlo", fac:"F5", dept:"Maternity Ward", serial:"PEF-6620", status:"Operational", interval:6, nextCal:offsetDate(27)},
+  {tag:"RMT-010", name:"Patient Monitor", model:"GE Dash 4000", fac:"F2", dept:"HDU", serial:"GD4-2084", status:"Due calibration", interval:12, nextCal:offsetDate(11)},
+  {tag:"RMT-011", name:"Syringe Pump", model:"Terumo TE-331", fac:"F1", dept:"Theatre 2", serial:"TTE-7751", status:"Out of service", interval:12, nextCal:offsetDate(64)},
+  {tag:"RMT-012", name:"Laboratory Centrifuge", model:"Eppendorf 5702", fac:"F6", dept:"Laboratory", serial:"EP5-1139", status:"Operational", interval:12, nextCal:offsetDate(140)},
+  {tag:"RMT-013", name:"Fetal Monitor", model:"Edan F6", fac:"F5", dept:"Labour Ward", serial:"EDF6-9026", status:"Due calibration", interval:12, nextCal:offsetDate(8)},
+  {tag:"RMT-014", name:"Dialysis Machine", model:"Fresenius 4008S", fac:"F3", dept:"Renal Unit", serial:"FR4-5518", status:"Operational", interval:6, nextCal:offsetDate(53)}
+];
+
+var requests = [
+  {id:"SR-1048", tag:"RMT-005", issue:"Fails daily self-test — error E-14 on charging circuit", priority:"High", status:"In progress", reported:offsetDate(-2), due:offsetDate(1), tech:"N. Pacifique"},
+  {tag:"RMT-011", id:"SR-1047", issue:"Drive motor stalls under load, syringe not advancing", priority:"High", status:"Open", reported:offsetDate(-1), due:offsetDate(2), tech:"Unassigned"},
+  {id:"SR-1046", tag:"RMT-002", issue:"Vaporiser output reading outside tolerance at 2% setting", priority:"High", status:"Open", reported:offsetDate(-3), due:offsetDate(0), tech:"N. Pacifique"},
+  {id:"SR-1045", tag:"RMT-010", issue:"SpO2 module intermittent — drops signal on movement", priority:"Medium", status:"In progress", reported:offsetDate(-5), due:offsetDate(3), tech:"J. Mwangi"},
+  {id:"SR-1044", tag:"RMT-008", issue:"Door gasket leaking steam at end of cycle", priority:"Medium", status:"Open", reported:offsetDate(-1), due:offsetDate(5), tech:"Unassigned"},
+  {id:"SR-1043", tag:"RMT-001", issue:"NIBP cuff hose replaced, leak test passed", priority:"Low", status:"Completed", reported:offsetDate(-8), due:offsetDate(-6), tech:"J. Mwangi"},
+  {id:"SR-1042", tag:"RMT-009", issue:"Filter service and oxygen purity check at 93.1%", priority:"Low", status:"Completed", reported:offsetDate(-10), due:offsetDate(-8), tech:"N. Pacifique"},
+  {id:"SR-1041", tag:"RMT-006", issue:"Probe cable strain relief repaired, image QA passed", priority:"Medium", status:"Completed", reported:offsetDate(-13), due:offsetDate(-11), tech:"A. Otieno"}
+];
+
+var sessions = [
+  {date:offsetDate(6), title:"Safe Use of Patient Monitors & Alarm Management", fac:"F1", venue:"Amani Medical Centre — Training Room B", time:"09:00 – 13:00", seats:20, booked:14, trainer:"N. Pacifique"},
+  {date:offsetDate(13), title:"First-Line Checks: Infusion & Syringe Pumps", fac:"F2", venue:"Savanna Children's Hospital — Skills Lab", time:"10:00 – 12:30", seats:16, booked:16, trainer:"N. Pacifique"},
+  {date:offsetDate(20), title:"Defibrillator Readiness & Daily Self-Tests", fac:"F3", venue:"Rift Valley General — Emergency Dept.", time:"08:30 – 11:30", seats:24, booked:9, trainer:"N. Pacifique"},
+  {date:offsetDate(27), title:"Steriliser Operation & CSSD Best Practice", fac:"F5", venue:"Highland Maternity Home — CSSD", time:"09:00 – 15:00", seats:12, booked:5, trainer:"N. Pacifique"}
+];
+
+var weeklyJobs = [6,8,5,9,7,11,9,12];
+var serviceMix = [
+  {name:"Preventive maintenance", jobs:34},
+  {name:"Calibration", jobs:27},
+  {name:"Corrective repair", jobs:18},
+  {name:"Safety inspection", jobs:12},
+  {name:"Staff training", jobs:7}
+];
+
+/* ================= Helpers ================= */
+function facById(id){ for(var i=0;i<facilities.length;i++) if(facilities[i].id===id) return facilities[i]; return {name:"—",area:""}; }
+function equipByTag(tag){ for(var i=0;i<equipment.length;i++) if(equipment[i].tag===tag) return equipment[i]; return null; }
+function lastCal(e){
+  var d = new Date(e.nextCal+"T00:00:00");
+  d.setMonth(d.getMonth() - e.interval);
+  return d.toISOString().slice(0,10);
+}
+function calState(e){
+  var d = daysUntil(e.nextCal);
+  if(d < 0) return {key:"overdue", label:"Overdue", pill:"red", days:d};
+  if(d <= 14) return {key:"soon", label:"Due soon", pill:"amber", days:d};
+  if(d <= 30) return {key:"month", label:"Due in 30 days", pill:"grey", days:d};
+  return {key:"ok", label:"Compliant", pill:"green", days:d};
+}
+function statusPill(s){
+  var map = {"Operational":"green","Due calibration":"amber","Under repair":"grey","Out of service":"red"};
+  return '<span class="pill '+(map[s]||"grey")+'">'+esc(s)+'</span>';
+}
+function reqPill(s){
+  var map = {"Open":"red","In progress":"amber","Completed":"green"};
+  return '<span class="pill '+(map[s]||"grey")+'">'+esc(s)+'</span>';
+}
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.innerHTML = '<span class="tick">✓</span>' + esc(msg);
+  t.classList.add("show");
+  clearTimeout(t._h);
+  t._h = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+/* Count-up animation */
+var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function countUp(el, target, suffix){
+  if(!el) return;
+  suffix = suffix || "";
+  if(reducedMotion){ el.textContent = target + suffix; return; }
+  var start = null, dur = 1100;
+  function step(ts){
+    if(!start) start = ts;
+    var p = Math.min(1, (ts - start)/dur);
+    var eased = 1 - Math.pow(1-p, 4);
+    el.textContent = Math.round(target * eased) + suffix;
+    if(p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ================= Navigation ================= */
+var viewMeta = {
+  dashboard:["Dashboard","Today, at a glance"],
+  equipment:["Equipment","All devices"],
+  requests:["Requests","Faults to done"],
+  calibration:["Calibration","Due dates"],
+  clients:["Clients","Hospitals"],
+  training:["Training","Sessions & seats"],
+  reports:["Reports","Download & share"]
+};
+document.getElementById("heroEyebrow").textContent =
+  new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+function showView(name){
+  var views = document.querySelectorAll(".view");
+  for(var i=0;i<views.length;i++) views[i].classList.toggle("active", views[i].id === "view-"+name);
+  var btns = document.querySelectorAll(".nav-btn");
+  for(var j=0;j<btns.length;j++) btns[j].classList.toggle("active", btns[j].getAttribute("data-view")===name);
+  document.getElementById("viewTitle").textContent = viewMeta[name][0];
+  document.getElementById("viewSub").textContent = viewMeta[name][1];
+  /* restart hero + pulse animation */
+  var hero = document.querySelector(".hero");
+  hero.style.animation = "none"; void hero.offsetWidth;
+  hero.style.animation = reducedMotion ? "none" : "rise .7s cubic-bezier(.22,1,.36,1) both";
+  var path = document.querySelector(".pulse-line path");
+  if(path && !reducedMotion){
+    path.style.animation = "none"; void path.getBoundingClientRect();
+    path.style.animation = "";
+  }
+  window.scrollTo({top:0, behavior: reducedMotion ? "auto" : "smooth"});
+  if(name === "dashboard") animateKpis();
+}
+document.querySelectorAll(".nav-btn").forEach(function(b){
+  b.addEventListener("click", function(){ showView(b.getAttribute("data-view")); });
+});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click", function(){ showView(b.getAttribute("data-goto")); });
+});
+document.getElementById("bellBtn").addEventListener("click", function(){ showView("calibration"); });
+document.getElementById("brandHome").addEventListener("click", function(ev){
+  ev.preventDefault(); showView("dashboard");
+});
+
+/* ================= Dashboard ================= */
+function tile(label, id, note){
+  return '<div class="tile"><div class="tile-label">'+label+'</div>' +
+    '<div class="tile-value" id="'+id+'">0</div>' +
+    '<div class="tile-note">'+note+'</div></div>';
+}
+function renderDashboard(){
+  var open = requests.filter(function(r){return r.status!=="Completed";});
+  var overdue = equipment.filter(function(e){return calState(e).key==="overdue";});
+  var due14 = equipment.filter(function(e){var k=calState(e).key; return k==="overdue"||k==="soon";});
+  var compliant = equipment.filter(function(e){return daysUntil(e.nextCal)>=0;}).length;
+  var pct = Math.round(compliant/equipment.length*100);
+  var circ = 2*Math.PI*48;
+
+  document.getElementById("kpiStrip").innerHTML =
+    '<div class="tile tile-ring">' +
+      '<div class="ring-wrap"><svg width="118" height="118" viewBox="0 0 118 118">' +
+        '<circle class="ring-bg" cx="59" cy="59" r="48"/>' +
+        '<circle class="ring-fg" id="ringFg" cx="59" cy="59" r="48" stroke-dasharray="'+circ+'" stroke-dashoffset="'+circ+'"/>' +
+      '</svg><div class="ring-num" id="kpiPct">0%</div></div>' +
+      '<div><div class="tile-label">Compliant</div>' +
+      '<div class="tile-note" style="margin-top:8px">'+compliant+" of "+equipment.length+" devices<br>in date</div></div>" +
+    "</div>" +
+    tile("Devices", "kpiDevices", "across "+facilities.length+" facilities") +
+    tile("Open jobs", "kpiOpen", '<strong>'+open.filter(function(r){return r.priority==="High";}).length+" high priority</strong>") +
+    tile("Due soon", "kpiDue", overdue.length ? '<strong>'+overdue.length+" overdue</strong>" : '<span class="ok">None overdue</span>');
+
+  var ring = document.getElementById("ringFg");
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      if(ring) ring.style.strokeDashoffset = circ * (1 - pct/100);
+    });
+  });
+  animateKpis();
+
+  /* attention */
+  var attn = equipment.filter(function(e){var k=calState(e).key; return k==="overdue"||k==="soon";})
+    .sort(function(a,b){return daysUntil(a.nextCal)-daysUntil(b.nextCal);});
+  document.getElementById("attentionList").innerHTML = attn.length ? attn.map(function(e){
+    var s = calState(e);
+    var when = s.days<0 ? Math.abs(s.days)+"d overdue" : s.days===0 ? "Due today" : "in "+s.days+"d";
+    return '<button class="attn-row" data-open-equip="'+e.tag+'">' +
+      '<span class="attn-dot '+(s.key==="overdue"?"overdue":"")+'"></span>' +
+      '<span class="attn-main"><span class="attn-name">'+esc(e.name)+'</span>' +
+      '<span class="attn-meta">'+esc(facById(e.fac).name)+' · '+esc(e.dept)+'</span></span>' +
+      '<span class="attn-when"><span class="days '+(s.key==="overdue"?"overdue":"soon")+'">'+when+'</span>' +
+      '<span class="date">'+fmtDate(e.nextCal)+'</span></span></button>';
+  }).join("") : '<div class="empty"><strong>All clear</strong>Nothing due in 14 days.</div>';
+
+  /* chart */
+  var max = Math.max.apply(null, weeklyJobs);
+  document.getElementById("workChart").innerHTML = weeklyJobs.map(function(v,i){
+    var h = Math.max(6, Math.round(v/max*104));
+    return '<div class="bar-col"><span class="bar-val">'+v+'</span><div class="bar'+(i===weeklyJobs.length-1?" hot":"")+'" style="height:'+h+'px;--i:'+i+'"></div></div>';
+  }).join("");
+  document.getElementById("workLabels").innerHTML = weeklyJobs.map(function(_,i){
+    var d = new Date(Date.now() - (weeklyJobs.length-1-i)*7*DAY);
+    return "<span>"+d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+"</span>";
+  }).join("");
+
+  /* fleet status */
+  var statuses = ["Operational","Due calibration","Under repair","Out of service"];
+  var colors = {"Operational":"var(--green-bright)","Due calibration":"#e8930c","Under repair":"#aeaeb2","Out of service":"var(--red)"};
+  document.getElementById("fleetRows").innerHTML = statuses.map(function(s){
+    var n = equipment.filter(function(e){return e.status===s;}).length;
+    var w = equipment.length ? Math.round(n/equipment.length*100) : 0;
+    return '<div class="status-row"><span class="swatch" style="background:'+colors[s]+'"></span>' +
+      '<span style="width:132px;flex:0 0 132px">'+s+'</span>' +
+      '<span class="track"><span class="fill" style="display:block;width:'+w+'%;background:'+colors[s]+'"></span></span>' +
+      '<span class="num">'+n+'</span></div>';
+  }).join("");
+
+  document.getElementById("dashRequests").innerHTML = requestTable(requests.slice(0,5), false);
+
+  var upcoming = equipment.filter(function(e){var d=daysUntil(e.nextCal); return d>=0 && d<=30;})
+    .sort(function(a,b){return daysUntil(a.nextCal)-daysUntil(b.nextCal);}).slice(0,5);
+  document.getElementById("dashCalList").innerHTML = upcoming.length ? upcoming.map(function(e){
+    var s = calState(e);
+    return '<button class="attn-row" data-open-equip="'+e.tag+'">' +
+      '<span class="attn-dot" style="background:var(--green-bright)"></span>' +
+      '<span class="attn-main"><span class="attn-name">'+esc(e.name)+'</span>' +
+      '<span class="attn-meta">'+esc(facById(e.fac).name)+' · '+esc(e.dept)+'</span></span>' +
+      '<span class="attn-when"><span class="days" style="color:var(--green)">'+(s.days===0?"Today":"in "+s.days+"d")+'</span>' +
+      '<span class="date">'+fmtDate(e.nextCal)+'</span></span></button>';
+  }).join("") : '<div class="empty"><strong>Nothing due</strong>No visits in 30 days.</div>';
+
+  document.getElementById("dashTraining").innerHTML = sessions.slice(0,3).map(sessionRow).join("");
+  bindEquipOpeners();
+  bindSeatButtons();
+}
+function animateKpis(){
+  var open = requests.filter(function(r){return r.status!=="Completed";}).length;
+  var due14 = equipment.filter(function(e){var k=calState(e).key; return k==="overdue"||k==="soon";}).length;
+  var compliant = equipment.filter(function(e){return daysUntil(e.nextCal)>=0;}).length;
+  countUp(document.getElementById("kpiPct"), Math.round(compliant/equipment.length*100), "%");
+  countUp(document.getElementById("kpiDevices"), equipment.length);
+  countUp(document.getElementById("kpiOpen"), open);
+  countUp(document.getElementById("kpiDue"), due14);
+}
+
+/* ================= Requests ================= */
+function requestTable(list, withAction){
+  if(!list.length) return '<div class="empty"><strong>No requests</strong>Nothing here right now.</div>';
+  var head = "<thead><tr><th>Request</th><th>Device</th><th>Facility</th><th>Priority</th><th>Due</th><th>Assigned</th><th>Status</th>"+(withAction?"<th></th>":"")+"</tr></thead>";
+  var rows = list.map(function(r){
+    var e = equipByTag(r.tag);
+    var fac = e ? facById(e.fac).name : "—";
+    var action = "";
+    if(withAction){
+      if(r.status==="Open") action = '<button class="btn btn-grey btn-sm" data-advance="'+r.id+'">Start job</button>';
+      else if(r.status==="In progress") action = '<button class="btn btn-primary btn-sm" data-advance="'+r.id+'">Mark complete</button>';
+      else action = '<span class="cell-sub">Closed</span>';
+    }
+    return "<tr>" +
+      '<td class="cell-main"><span class="mono" style="font-weight:600">'+r.id+'</span><div class="cell-sub">'+fmtDate(r.reported)+'</div></td>' +
+      '<td data-label="Device"><span><span class="cell-name">'+(e?esc(e.name):r.tag)+'</span><div class="cell-sub">'+esc(r.issue)+'</div></span></td>' +
+      '<td data-label="Facility">'+esc(fac)+'</td>' +
+      '<td data-label="Priority"><span class="prio '+r.priority.toLowerCase()+'">'+r.priority+'</span></td>' +
+      '<td data-label="Due">'+fmtDate(r.due)+'</td>' +
+      '<td data-label="Assigned">'+esc(r.tech)+'</td>' +
+      '<td data-label="Status">'+reqPill(r.status)+'</td>' +
+      (withAction ? '<td data-label="Action">'+action+'</td>' : "") +
+      "</tr>";
+  }).join("");
+  return "<table>"+head+"<tbody>"+rows+"</tbody></table>";
+}
+function renderRequests(filter){
+  var list = filter==="all" ? requests : requests.filter(function(r){return r.status===filter;});
+  document.getElementById("reqTable").innerHTML = requestTable(list, true);
+  document.querySelectorAll("[data-advance]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var r = requests.filter(function(x){return x.id===b.getAttribute("data-advance");})[0];
+      if(!r) return;
+      if(r.status==="Open"){ r.status="In progress"; if(r.tech==="Unassigned") r.tech="N. Pacifique"; toast(r.id+" in progress"); }
+      else if(r.status==="In progress"){
+        r.status="Completed";
+        var e = equipByTag(r.tag);
+        if(e && (e.status==="Under repair"||e.status==="Out of service")) e.status="Operational";
+        toast(r.id+" completed");
+      }
+      renderAll();
+    });
+  });
+}
+document.getElementById("reqChips").addEventListener("click", function(ev){
+  var chip = ev.target.closest(".chip"); if(!chip) return;
+  document.querySelectorAll("#reqChips .chip").forEach(function(c){c.classList.toggle("active", c===chip);});
+  renderRequests(chip.getAttribute("data-filter"));
+});
+
+/* ================= Equipment ================= */
+function renderEquipment(){
+  var q = (document.getElementById("equipSearch").value||"").toLowerCase();
+  var st = document.getElementById("equipStatusFilter").value;
+  var fc = document.getElementById("equipFacilityFilter").value;
+  var list = equipment.filter(function(e){
+    var hay = (e.tag+" "+e.name+" "+e.model+" "+e.serial+" "+e.dept+" "+facById(e.fac).name).toLowerCase();
+    return (!q || hay.indexOf(q)>-1) && (!st || e.status===st) && (!fc || e.fac===fc);
+  });
+  var el = document.getElementById("equipTable");
+  if(!list.length){ el.innerHTML = '<div class="empty"><strong>No devices</strong>Try another search.</div>'; return; }
+  var head = "<thead><tr><th>Tag</th><th>Device</th><th>Facility</th><th>Status</th><th>Calibration</th><th></th></tr></thead>";
+  var rows = list.map(function(e){
+    var s = calState(e);
+    return '<tr class="clickable" data-open-equip="'+e.tag+'" tabindex="0">' +
+      '<td class="cell-main"><span class="mono" style="font-weight:600">'+e.tag+'</span><div class="cell-sub">S/N '+esc(e.serial)+'</div></td>' +
+      '<td data-label="Device"><span><span class="cell-name">'+esc(e.name)+'</span><div class="cell-sub">'+esc(e.model)+'</div></span></td>' +
+      '<td data-label="Facility"><span>'+esc(facById(e.fac).name)+'<div class="cell-sub">'+esc(e.dept)+'</div></span></td>' +
+      '<td data-label="Status">'+statusPill(e.status)+'</td>' +
+      '<td data-label="Calibration"><span>'+fmtDate(e.nextCal)+'<div class="cell-sub">'+(s.days<0?Math.abs(s.days)+"d overdue":s.days===0?"Due today":"in "+s.days+"d")+'</div></span></td>' +
+      '<td data-label="Record"><span class="link-btn" style="pointer-events:none">Open ›</span></td></tr>';
+  }).join("");
+  el.innerHTML = "<table>"+head+"<tbody>"+rows+"</tbody></table>";
+  bindEquipOpeners();
+}
+["equipSearch","equipStatusFilter","equipFacilityFilter"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", renderEquipment);
+  document.getElementById(id).addEventListener("change", renderEquipment);
+});
+document.getElementById("globalSearch").addEventListener("input", function(ev){
+  var v = ev.target.value;
+  document.getElementById("equipSearch").value = v;
+  if(v.trim().length > 1){ showView("equipment"); }
+  renderEquipment();
+});
+
+/* ================= Calibration ================= */
+function renderCalibration(){
+  var bands = [
+    {key:"overdue", cls:"red", label:"Overdue"},
+    {key:"soon", cls:"amber", label:"Due ≤ 14 days"},
+    {key:"month", cls:"grey", label:"Due ≤ 30 days"},
+    {key:"ok", cls:"green", label:"Compliant"}
+  ];
+  document.getElementById("calBands").innerHTML = bands.map(function(b){
+    var n = equipment.filter(function(e){return calState(e).key===b.key;}).length;
+    return '<div class="band '+b.cls+'"><div class="dot"></div><div class="num">'+n+'</div><div class="lbl">'+b.label+'</div></div>';
+  }).join("");
+
+  var sorted = equipment.slice().sort(function(a,b){return daysUntil(a.nextCal)-daysUntil(b.nextCal);});
+  var head = "<thead><tr><th>Device</th><th>Facility</th><th>Last done</th><th>Due</th><th>Interval</th><th>State</th><th></th></tr></thead>";
+  var rows = sorted.map(function(e){
+    var s = calState(e);
+    return "<tr>" +
+      '<td class="cell-main"><span class="cell-name">'+esc(e.name)+'</span><div class="cell-sub">'+esc(e.model)+' · '+e.tag+'</div></td>' +
+      '<td data-label="Facility"><span>'+esc(facById(e.fac).name)+'<div class="cell-sub">'+esc(e.dept)+'</div></span></td>' +
+      '<td data-label="Last done">'+fmtDate(lastCal(e))+'</td>' +
+      '<td data-label="Due"><span><strong>'+fmtDate(e.nextCal)+'</strong><div class="cell-sub">'+(s.days<0?Math.abs(s.days)+"d overdue":s.days===0?"Due today":"in "+s.days+"d")+'</div></span></td>' +
+      '<td data-label="Interval">'+e.interval+' months</td>' +
+      '<td data-label="State"><span class="pill '+s.pill+'">'+s.label+'</span></td>' +
+      '<td data-label="Action"><button class="btn btn-grey btn-sm" data-calibrate="'+e.tag+'">Mark done</button></td></tr>';
+  }).join("");
+  document.getElementById("calTable").innerHTML = "<table>"+head+"<tbody>"+rows+"</tbody></table>";
+  document.querySelectorAll("[data-calibrate]").forEach(function(b){
+    b.addEventListener("click", function(){ markCalibrated(b.getAttribute("data-calibrate")); });
+  });
+}
+function markCalibrated(tag){
+  var e = equipByTag(tag); if(!e) return;
+  var d = new Date(); d.setMonth(d.getMonth() + e.interval);
+  e.nextCal = d.toISOString().slice(0,10);
+  if(e.status==="Due calibration") e.status = "Operational";
+  toast(e.name+" calibrated · next "+fmtDate(e.nextCal));
+  renderAll();
+  if(drawerTag === tag) openDrawer(tag);
+}
+
+/* ================= Clients ================= */
+function renderClients(){
+  document.getElementById("clientSummary").textContent =
+    facilities.length+" facilities · "+equipment.length+" devices";
+  document.getElementById("clientGrid").innerHTML = facilities.map(function(f){
+    var devs = equipment.filter(function(e){return e.fac===f.id;});
+    var open = requests.filter(function(r){
+      var e = equipByTag(r.tag); return e && e.fac===f.id && r.status!=="Completed";
+    }).length;
+    var due = devs.filter(function(e){var k=calState(e).key; return k==="overdue"||k==="soon";}).length;
+    return '<article class="client-card">' +
+      "<h3>"+esc(f.name)+"</h3>" +
+      '<div class="client-area">'+esc(f.area)+'</div>' +
+      '<div class="client-stats">' +
+        '<div><div class="v">'+devs.length+'</div><div class="k">Devices</div></div>' +
+        '<div><div class="v">'+open+'</div><div class="k">Open jobs</div></div>' +
+        '<div><div class="v">'+due+'</div><div class="k">Due soon</div></div>' +
+      "</div>" +
+      '<div class="client-meta">' +
+        "<span>Contact · <strong>"+esc(f.contact)+"</strong></span>" +
+        "<span>Phone · <strong>"+esc(f.phone)+"</strong></span>" +
+        "<span>Cover · <strong>"+esc(f.contract)+"</strong></span>" +
+        "<span>Next visit · <strong>"+fmtDate(offsetDate(f.nextVisit))+"</strong></span>" +
+      "</div>" +
+      '<div class="client-actions">' +
+        '<button class="btn btn-grey btn-sm" data-client-devices="'+f.id+'">Devices</button>' +
+        '<button class="btn btn-grey btn-sm" data-client-request="'+f.id+'">Log a fault</button>' +
+      "</div></article>";
+  }).join("");
+  document.querySelectorAll("[data-client-devices]").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.getElementById("equipFacilityFilter").value = b.getAttribute("data-client-devices");
+      document.getElementById("equipSearch").value = "";
+      document.getElementById("globalSearch").value = "";
+      renderEquipment(); showView("equipment");
+    });
+  });
+  document.querySelectorAll("[data-client-request]").forEach(function(b){
+    b.addEventListener("click", function(){ openRequestModal(null, b.getAttribute("data-client-request")); });
+  });
+}
+
+/* ================= Training ================= */
+function sessionRow(s, idx){
+  var d = new Date(s.date+"T00:00:00");
+  var full = s.booked >= s.seats;
+  var pct = Math.round(s.booked/s.seats*100);
+  return '<div class="session-row">' +
+    '<div class="date-block"><div class="d">'+d.getDate()+'</div><div class="m">'+d.toLocaleDateString("en-GB",{month:"short"})+'</div></div>' +
+    '<div class="session-main"><h3>'+esc(s.title)+'</h3>' +
+    '<div class="session-meta">'+esc(s.venue)+' · '+esc(s.time)+'</div>' +
+    '<div class="seat-track"><div class="seat-fill" style="width:'+pct+'%"></div></div>' +
+    '<div class="seat-note">'+s.booked+" / "+s.seats+" seats"+(full?" · Full":" · "+(s.seats-s.booked)+" left")+'</div></div>' +
+    '<button class="btn '+(full?"btn-grey":"btn-primary")+' btn-sm" data-seat="'+idx+'" '+(full?"disabled":"")+'>'+(full?"Full":"Reserve")+'</button>' +
+    "</div>";
+}
+function renderTraining(){
+  document.getElementById("sessionList").innerHTML = sessions.map(function(s,i){return sessionRow(s,i);}).join("");
+  bindSeatButtons();
+}
+function bindSeatButtons(){
+  document.querySelectorAll("[data-seat]").forEach(function(b){
+    b.onclick = function(){
+      var s = sessions[Number(b.getAttribute("data-seat"))];
+      if(s && s.booked < s.seats){
+        s.booked++;
+        toast("Seat reserved");
+        renderAll();
+      }
+    };
+  });
+}
+
+/* ================= Reports ================= */
+function renderReports(){
+  var completed = requests.filter(function(r){return r.status==="Completed";}).length;
+  var compliant = equipment.filter(function(e){return daysUntil(e.nextCal)>=0;}).length;
+  var pct = Math.round(compliant/equipment.length*100);
+  document.getElementById("reportKpis").innerHTML =
+    '<div class="tile"><div class="tile-label">Jobs closed</div><div class="tile-value">'+(completed+61)+'</div><div class="tile-note">this quarter</div></div>' +
+    '<div class="tile"><div class="tile-label">Compliant</div><div class="tile-value">'+pct+'<small>%</small></div><div class="tile-note">'+compliant+" of "+equipment.length+" in date</div></div>" +
+    '<div class="tile"><div class="tile-label">Facilities</div><div class="tile-value">'+facilities.length+'</div><div class="tile-note">across Kenya</div></div>' +
+    '<div class="tile"><div class="tile-label">Seats filled</div><div class="tile-value">'+sessions.reduce(function(a,s){return a+s.booked;},0)+'</div><div class="tile-note">'+sessions.length+" sessions</div></div>";
+
+  var maxJobs = Math.max.apply(null, serviceMix.map(function(m){return m.jobs;}));
+  var total = serviceMix.reduce(function(a,m){return a+m.jobs;},0);
+  document.getElementById("mixRows").innerHTML = serviceMix.map(function(m,i){
+    return '<div class="mix-row"><span class="name">'+esc(m.name)+'</span>' +
+      '<span class="track"><span class="fill'+(i===1?" hot":"")+'" style="display:block;width:'+Math.round(m.jobs/maxJobs*100)+'%"></span></span>' +
+      '<span class="num">'+m.jobs+" · "+Math.round(m.jobs/total*100)+'%</span></div>';
+  }).join("");
+
+  document.getElementById("complianceRows").innerHTML = facilities.map(function(f){
+    var devs = equipment.filter(function(e){return e.fac===f.id;});
+    if(!devs.length) return "";
+    var ok = devs.filter(function(e){return daysUntil(e.nextCal)>=0;}).length;
+    var p = Math.round(ok/devs.length*100);
+    return '<div class="mix-row"><span class="name">'+esc(f.name)+'</span>' +
+      '<span class="track"><span class="fill'+(p===100?" hot":"")+'" style="display:block;width:'+p+'%"></span></span>' +
+      '<span class="num">'+ok+"/"+devs.length+" · "+p+'%</span></div>';
+  }).join("");
+}
+function downloadCsv(filename, rows){
+  var csv = rows.map(function(r){
+    return r.map(function(c){ return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'; }).join(",");
+  }).join("\n");
+  var blob = new Blob([csv], {type:"text/csv"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 500);
+}
+document.getElementById("dlEquipBtn").addEventListener("click", function(){
+  var rows = [["Asset tag","Device","Model","Serial","Facility","Department","Status","Last calibrated","Next calibration","Interval (months)"]];
+  equipment.forEach(function(e){
+    rows.push([e.tag,e.name,e.model,e.serial,facById(e.fac).name,e.dept,e.status,lastCal(e),e.nextCal,e.interval]);
+  });
+  downloadCsv("rapha-medtech-equipment-register.csv", rows);
+  toast("Register downloaded");
+});
+document.getElementById("dlReqBtn").addEventListener("click", function(){
+  var rows = [["Request","Asset tag","Device","Facility","Fault","Priority","Status","Reported","Due","Technician"]];
+  requests.forEach(function(r){
+    var e = equipByTag(r.tag);
+    rows.push([r.id,r.tag,e?e.name:"",e?facById(e.fac).name:"",r.issue,r.priority,r.status,r.reported,r.due,r.tech]);
+  });
+  downloadCsv("rapha-medtech-service-log.csv", rows);
+  toast("Service log downloaded");
+});
+document.getElementById("copySummaryBtn").addEventListener("click", function(){
+  var open = requests.filter(function(r){return r.status!=="Completed";}).length;
+  var overdue = equipment.filter(function(e){return calState(e).key==="overdue";}).length;
+  var compliant = equipment.filter(function(e){return daysUntil(e.nextCal)>=0;}).length;
+  var text = "Rapha MedTech Services — monthly summary\n" +
+    "Devices under care: "+equipment.length+" across "+facilities.length+" facilities\n" +
+    "Open service requests: "+open+"\n" +
+    "Calibration compliance: "+Math.round(compliant/equipment.length*100)+"% ("+overdue+" overdue)\n" +
+    "Training seats booked: "+sessions.reduce(function(a,s){return a+s.booked;},0);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast("Summary copied"); },
+      function(){ toast("Copy unavailable here"); });
+  } else toast("Copy unavailable here");
+});
+
+/* ================= Drawer ================= */
+var drawerTag = null;
+function bindEquipOpeners(){
+  document.querySelectorAll("[data-open-equip]").forEach(function(el){
+    el.onclick = function(){ openDrawer(el.getAttribute("data-open-equip")); };
+    el.onkeydown = function(ev){ if(ev.key==="Enter") openDrawer(el.getAttribute("data-open-equip")); };
+  });
+}
+function openDrawer(tag){
+  var e = equipByTag(tag); if(!e) return;
+  drawerTag = tag;
+  var s = calState(e);
+  var history = [];
+  requests.filter(function(r){return r.tag===tag;}).forEach(function(r){
+    history.push({date:r.reported, title:r.id+" — "+r.issue, meta:r.status+" · "+r.tech, cls:r.status==="Completed"?"":"warn"});
+  });
+  history.push({date:lastCal(e), title:"Calibration completed", meta:"Next due "+fmtDate(e.nextCal), cls:""});
+  history.push({date:offsetDate(-Math.round(e.interval*30.4)-46), title:"Preventive maintenance", meta:"Safety inspection passed", cls:""});
+  if(s.key==="overdue") history.unshift({date:e.nextCal, title:"Calibration overdue", meta:Math.abs(s.days)+"d past due", cls:"bad"});
+  history.sort(function(a,b){return a.date<b.date?1:-1;});
+
+  document.getElementById("drawer").innerHTML =
+    '<div class="drawer-head">' +
+      '<div class="tag">'+e.tag+' · S/N '+esc(e.serial)+'</div>' +
+      "<h2>"+esc(e.name)+"</h2>" +
+      '<div class="sub">'+esc(e.model)+"<br>"+esc(facById(e.fac).name)+" · "+esc(e.dept)+"</div>" +
+      '<button class="drawer-close" id="drawerClose" aria-label="Close record">✕</button>' +
+    "</div>" +
+    '<div class="drawer-body">' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">'+statusPill(e.status)+
+      '<span class="pill '+s.pill+'">'+s.label+'</span></div>' +
+      '<div class="spec-grid">' +
+        spec("Facility", facById(e.fac).name) + spec("Department", e.dept) +
+        spec("Last calibrated", fmtDate(lastCal(e))) + spec("Next calibration", fmtDate(e.nextCal)) +
+        spec("Interval", e.interval+" months") + spec("Cover", facById(e.fac).contract) +
+      "</div>" +
+      '<h3 class="subhead">History</h3>' +
+      '<div class="timeline">' + history.map(function(h){
+        return '<div class="tl-item '+h.cls+'"><div class="tl-title">'+esc(h.title)+'</div>' +
+          '<div class="tl-meta">'+fmtDate(h.date)+' · '+esc(h.meta)+'</div></div>';
+      }).join("") + "</div>" +
+      '<div class="drawer-actions">' +
+        '<button class="btn btn-primary" id="drawerRequest">Log a fault</button>' +
+        '<button class="btn btn-grey" id="drawerCalibrate">Mark calibrated</button>' +
+      "</div>" +
+    "</div>";
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("scrim").classList.add("open");
+  document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+  document.getElementById("drawerRequest").addEventListener("click", function(){ closeDrawer(); openRequestModal(tag); });
+  document.getElementById("drawerCalibrate").addEventListener("click", function(){ markCalibrated(tag); });
+}
+function spec(k,v){ return '<div class="spec"><div class="k">'+k+'</div><div class="v">'+esc(v)+'</div></div>'; }
+function closeDrawer(){
+  drawerTag = null;
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("scrim").classList.remove("open");
+}
+document.getElementById("scrim").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", function(ev){
+  if(ev.key==="Escape"){ closeDrawer(); closeModal(); }
+});
+
+/* ================= Modals ================= */
+function openModal(html){
+  document.getElementById("modalBox").innerHTML = html;
+  document.getElementById("modalWrap").classList.add("open");
+  var first = document.querySelector("#modalBox input, #modalBox select, #modalBox textarea");
+  if(first) first.focus();
+  var close = document.getElementById("modalClose");
+  if(close) close.addEventListener("click", closeModal);
+}
+function closeModal(){ document.getElementById("modalWrap").classList.remove("open"); }
+document.getElementById("modalWrap").addEventListener("click", function(ev){
+  if(ev.target.id==="modalWrap") closeModal();
+});
+function modalHead(title){
+  return '<div class="modal-head"><h2>'+title+'</h2>' +
+    '<button class="modal-close" id="modalClose" aria-label="Close">✕</button></div>';
+}
+function facilityOptions(selected){
+  return facilities.map(function(f){
+    return '<option value="'+f.id+'"'+(f.id===selected?" selected":"")+'>'+esc(f.name)+'</option>';
+  }).join("");
+}
+
+function openRequestModal(tag, facId){
+  var pool = facId ? equipment.filter(function(e){return e.fac===facId;}) : equipment;
+  if(!pool.length) pool = equipment;
+  var opts = pool.map(function(e){
+    return '<option value="'+e.tag+'"'+(e.tag===tag?" selected":"")+'>'+e.tag+" — "+esc(e.name)+" ("+esc(facById(e.fac).name)+")</option>";
+  }).join("");
+  openModal(modalHead("New request") +
+    '<form class="modal-body" id="reqForm">' +
+    '<div class="field"><label for="rqEquip">Device</label><select id="rqEquip" required>'+opts+'</select></div>' +
+    '<div class="field"><label for="rqIssue">Fault</label>' +
+    '<textarea id="rqIssue" required placeholder="What is wrong?"></textarea></div>' +
+    '<div class="field-row">' +
+      '<div class="field"><label for="rqPrio">Priority</label><select id="rqPrio"><option>High</option><option selected>Medium</option><option>Low</option></select></div>' +
+      '<div class="field"><label for="rqTech">Assign to</label><select id="rqTech"><option>N. Pacifique</option><option>J. Mwangi</option><option>A. Otieno</option><option>Unassigned</option></select></div>' +
+    "</div>" +
+    '<div class="modal-actions"><button type="button" class="btn btn-grey" id="modalCancel">Cancel</button>' +
+    '<button type="submit" class="btn btn-primary">Create</button></div></form>');
+  document.getElementById("modalCancel").addEventListener("click", closeModal);
+  document.getElementById("reqForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var num = 1049 + requests.filter(function(r){return Number(r.id.slice(3))>=1049;}).length;
+    var t = document.getElementById("rqEquip").value;
+    requests.unshift({
+      id:"SR-"+num, tag:t,
+      issue:document.getElementById("rqIssue").value.trim(),
+      priority:document.getElementById("rqPrio").value,
+      status:"Open", reported:offsetDate(0), due:offsetDate(3),
+      tech:document.getElementById("rqTech").value
+    });
+    var e = equipByTag(t);
+    if(e && e.status==="Operational") e.status = "Under repair";
+    closeModal(); renderAll(); showView("requests");
+    toast("Request SR-"+num+" created");
+  });
+}
+document.getElementById("newRequestBtn").addEventListener("click", function(){ openRequestModal(); });
+document.getElementById("addReqBtn2").addEventListener("click", function(){ openRequestModal(); });
+
+document.getElementById("addEquipBtn").addEventListener("click", function(){
+  openModal(modalHead("Add device") +
+    '<form class="modal-body" id="equipForm">' +
+    '<div class="field-row">' +
+      '<div class="field"><label for="eqName">Device</label><input id="eqName" required placeholder="Patient Monitor"></div>' +
+      '<div class="field"><label for="eqModel">Model</label><input id="eqModel" required placeholder="Mindray BeneVision N12"></div>' +
+    "</div>" +
+    '<div class="field-row">' +
+      '<div class="field"><label for="eqFac">Facility</label><select id="eqFac">'+facilityOptions()+'</select></div>' +
+      '<div class="field"><label for="eqDept">Department</label><input id="eqDept" required placeholder="ICU"></div>' +
+    "</div>" +
+    '<div class="field-row">' +
+      '<div class="field"><label for="eqSerial">Serial</label><input id="eqSerial" required placeholder="MBN12-0000"></div>' +
+      '<div class="field"><label for="eqInterval">Calibration</label><select id="eqInterval"><option value="6">Every 6 months</option><option value="12" selected>Every 12 months</option></select></div>' +
+    "</div>" +
+    '<div class="modal-actions"><button type="button" class="btn btn-grey" id="modalCancel">Cancel</button>' +
+    '<button type="submit" class="btn btn-primary">Add device</button></div></form>');
+  document.getElementById("modalCancel").addEventListener("click", closeModal);
+  document.getElementById("equipForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var interval = Number(document.getElementById("eqInterval").value);
+    var d = new Date(); d.setMonth(d.getMonth()+interval);
+    var tag = "RMT-" + String(equipment.length+1).padStart(3,"0");
+    while(equipByTag(tag)) tag = "RMT-" + String(Number(tag.slice(4))+1).padStart(3,"0");
+    equipment.push({
+      tag:tag,
+      name:document.getElementById("eqName").value.trim(),
+      model:document.getElementById("eqModel").value.trim(),
+      fac:document.getElementById("eqFac").value,
+      dept:document.getElementById("eqDept").value.trim(),
+      serial:document.getElementById("eqSerial").value.trim(),
+      status:"Operational", interval:interval,
+      nextCal:d.toISOString().slice(0,10)
+    });
+    closeModal(); renderAll();
+    toast(tag+" added");
+  });
+});
+
+document.getElementById("addClientBtn").addEventListener("click", function(){
+  openModal(modalHead("Add facility") +
+    '<form class="modal-body" id="clientForm">' +
+    '<div class="field"><label for="clName">Name</label><input id="clName" required placeholder="Jamii Medical Centre"></div>' +
+    '<div class="field-row">' +
+      '<div class="field"><label for="clArea">Location</label><input id="clArea" required placeholder="Thika, Kiambu"></div>' +
+      '<div class="field"><label for="clContract">Cover</label><select id="clContract"><option>Annual maintenance</option><option>Calibration only</option><option>On-call repairs</option></select></div>' +
+    "</div>" +
+    '<div class="field-row">' +
+      '<div class="field"><label for="clContact">Contact</label><input id="clContact" required placeholder="Name"></div>' +
+      '<div class="field"><label for="clPhone">Phone</label><input id="clPhone" required placeholder="+254 …"></div>' +
+    "</div>" +
+    '<div class="modal-actions"><button type="button" class="btn btn-grey" id="modalCancel">Cancel</button>' +
+    '<button type="submit" class="btn btn-primary">Add facility</button></div></form>');
+  document.getElementById("modalCancel").addEventListener("click", closeModal);
+  document.getElementById("clientForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    facilities.push({
+      id:"F"+(facilities.length+1),
+      name:document.getElementById("clName").value.trim(),
+      area:document.getElementById("clArea").value.trim(),
+      contact:document.getElementById("clContact").value.trim(),
+      role:"Facility contact",
+      phone:document.getElementById("clPhone").value.trim(),
+      contract:document.getElementById("clContract").value,
+      nextVisit:7
+    });
+    closeModal(); renderAll();
+    toast("Facility added");
+  });
+});
+
+document.getElementById("addSessionBtn").addEventListener("click", function(){
+  openModal(modalHead("Schedule session") +
+    '<form class="modal-body" id="sessionForm">' +
+    '<div class="field"><label for="ssTitle">Title</label><input id="ssTitle" required placeholder="Safe Use of Infusion Pumps"></div>' +
+    '<div class="field-row">' +
+      '<div class="field"><label for="ssFac">Facility</label><select id="ssFac">'+facilityOptions()+'</select></div>' +
+      '<div class="field"><label for="ssDate">Date</label><input id="ssDate" type="date" required value="'+offsetDate(14)+'"></div>' +
+    "</div>" +
+    '<div class="field-row">' +
+      '<div class="field"><label for="ssTime">Time</label><input id="ssTime" required placeholder="09:00 – 13:00"></div>' +
+      '<div class="field"><label for="ssSeats">Seats</label><input id="ssSeats" type="number" min="1" max="100" required value="16"></div>' +
+    "</div>" +
+    '<div class="modal-actions"><button type="button" class="btn btn-grey" id="modalCancel">Cancel</button>' +
+    '<button type="submit" class="btn btn-primary">Schedule</button></div></form>');
+  document.getElementById("modalCancel").addEventListener("click", closeModal);
+  document.getElementById("sessionForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var f = facById(document.getElementById("ssFac").value);
+    sessions.push({
+      date:document.getElementById("ssDate").value,
+      title:document.getElementById("ssTitle").value.trim(),
+      fac:f.id, venue:f.name, time:document.getElementById("ssTime").value.trim(),
+      seats:Number(document.getElementById("ssSeats").value), booked:0, trainer:"N. Pacifique"
+    });
+    sessions.sort(function(a,b){return a.date<b.date?-1:1;});
+    closeModal(); renderAll();
+    toast("Session scheduled");
+  });
+});
+
+/* ================= Render all ================= */
+function renderAll(){
+  var sel = document.getElementById("equipFacilityFilter");
+  var current = sel.value;
+  sel.innerHTML = '<option value="">All facilities</option>' + facilityOptions(current);
+  sel.value = current;
+
+  var open = requests.filter(function(r){return r.status!=="Completed";}).length;
+  var due = equipment.filter(function(e){var k=calState(e).key; return k==="overdue"||k==="soon";}).length;
+  document.getElementById("navEquipCount").textContent = equipment.length;
+  document.getElementById("navReqCount").textContent = open;
+  document.getElementById("navCalCount").textContent = due;
+  document.getElementById("navClientCount").textContent = facilities.length;
+  var bell = document.getElementById("bellDot");
+  bell.textContent = due;
+  bell.style.display = due ? "grid" : "none";
+
+  renderDashboard();
+  renderEquipment();
+  var activeChip = document.querySelector("#reqChips .chip.active");
+  renderRequests(activeChip ? activeChip.getAttribute("data-filter") : "all");
+  renderCalibration();
+  renderClients();
+  renderTraining();
+  renderReports();
+}
+renderAll();
+</script>
+</body>
+</html>
